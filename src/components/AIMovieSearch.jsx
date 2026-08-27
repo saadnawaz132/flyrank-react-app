@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Sparkles, Search, LoaderCircle } from "lucide-react";
 
@@ -34,15 +33,25 @@ export default function AIMovieSearch({ onSearch }) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Gemini request failed.");
+        throw new Error(
+          data.error || `Gemini request failed with status ${response.status}.`
+        );
       }
+
+      if (!data.result) {
+        throw new Error("Gemini returned an empty response.");
+      }
+
+      console.log("Gemini AI response:", data.result);
 
       onSearch(trimmedQuery, data.result);
     } catch (error) {
-      console.error(error);
+      console.error("Gemini error:", error);
 
       setError(
-        "We could not process your request right now. Please try again."
+        error instanceof Error
+          ? error.message
+          : "Unknown Gemini error occurred."
       );
     } finally {
       setIsLoading(false);
@@ -102,7 +111,7 @@ export default function AIMovieSearch({ onSearch }) {
             <button
               type="submit"
               disabled={isLoading}
-              className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-green-600 px-6 font-semibold text-white transition hover:bg-green-500 focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-offset-2 focus:ring-offset-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#008236] px-6 font-semibold text-white transition hover:bg-[#006b2b] focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-offset-2 focus:ring-offset-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isLoading ? (
                 <>
@@ -125,14 +134,14 @@ export default function AIMovieSearch({ onSearch }) {
             <p
               id="ai-search-error"
               role="alert"
-              className="mt-3 text-sm text-red-400"
+              className="mt-3 break-words text-sm text-red-400"
             >
               {error}
             </p>
           )}
         </form>
 
-        <p className="mt-4 text-xs text-zinc-500">
+        <p className="mt-4 text-xs text-zinc-400">
           Try describing a genre, mood, favourite movie, time period, or
           preferred runtime.
         </p>
