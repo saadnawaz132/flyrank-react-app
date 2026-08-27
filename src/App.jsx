@@ -1,329 +1,236 @@
-import Playground from "./playground/Playground";
 import { useState } from "react";
+import { Film, Sparkles } from "lucide-react";
 
-const movies = [
-  {
-    title: "Inception",
-    genre: "Sci-Fi • Thriller",
-    rating: "8.8",
-    image:
-      "https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",
-  },
-  {
-    title: "Interstellar",
-    genre: "Sci-Fi • Drama",
-    rating: "8.7",
-    image:
-      "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
-  },
-  {
-    title: "The Dark Knight",
-    genre: "Action • Crime",
-    rating: "9.0",
-    image:
-      "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
-  },
-  {
-    title: "Dune",
-    genre: "Sci-Fi • Adventure",
-    rating: "8.0",
-    image:
-      "https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
-  },
-  {
-    title: "Oppenheimer",
-    genre: "Drama • History",
-    rating: "8.6",
-    image:
-      "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
-  },
-];
+import AIMovieSearch from "./components/AIMovieSearch";
+import MovieMatchResults from "./components/MovieMatchResults";
+import { movies } from "./data/movies";
+import { findMovieMatches } from "./lib/movieMatcher";
 
 function App() {
   const [selectedMovie, setSelectedMovie] = useState(null);
-  const [showSignIn, setShowSignIn] = useState(false);
-  const [showLearnMore, setShowLearnMore] = useState(false);
-  const [showAllMovies, setShowAllMovies] = useState(false);
-  const [showTVShows, setShowTVShows] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [movieMatches, setMovieMatches] = useState([]);
 
-  const scrollToMovies = () => {
-    document.getElementById("movies")?.scrollIntoView({
+  function handleAISearch(query, aiResult) {
+    const matches = findMovieMatches(query, movies);
+
+    setSearchQuery(query);
+    setMovieMatches(matches);
+
+    console.log("Gemini AI response:", aiResult);
+  }
+
+  function handleBackToPopularMovies() {
+    setSearchQuery("");
+    setMovieMatches([]);
+    setSelectedMovie(null);
+
+    window.scrollTo({
+      top: 0,
       behavior: "smooth",
     });
-  };
-
-  const scrollToHome = () => {
-    document.getElementById("home")?.scrollIntoView({
-      behavior: "smooth",
-    });
-  };
+  }
 
   return (
-    <div className="min-h-screen bg-[#020617] text-white">
+    <main className="min-h-screen bg-zinc-950 text-white">
       {/* Header */}
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-800 bg-[#020617]/95 px-8 py-5 backdrop-blur">
-        <button
-          onClick={scrollToHome}
-          className="text-3xl font-bold transition hover:text-red-500"
-        >
-          MovieVault
-        </button>
-
-        <nav className="flex items-center gap-6">
+      <header className="border-b border-zinc-800 bg-zinc-950/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5">
           <button
-            onClick={scrollToHome}
-            className="text-gray-300 transition hover:text-white"
+            type="button"
+            onClick={handleBackToPopularMovies}
+            className="flex items-center gap-3 text-left focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-offset-2 focus:ring-offset-zinc-950"
+            aria-label="Go back to MovieVault home"
           >
-            Home
+            <div className="rounded-xl bg-green-500 p-2">
+              <Film
+                className="h-6 w-6 text-black"
+                aria-hidden="true"
+              />
+            </div>
+
+            <div>
+              <h1 className="text-xl font-bold">MovieVault</h1>
+              <p className="text-xs text-zinc-400">
+                Discover your next favourite movie
+              </p>
+            </div>
           </button>
 
-          <button
-            onClick={scrollToMovies}
-            className="text-gray-300 transition hover:text-white"
-          >
-            Movies
-          </button>
-
-          <button
-            onClick={() => setShowTVShows(true)}
-            className="text-gray-300 transition hover:text-white"
-          >
-            TV Shows
-          </button>
-
-          <button
-            onClick={() => setShowSignIn(true)}
-            className="rounded-lg bg-red-600 px-5 py-2 font-semibold transition hover:bg-red-700"
-          >
-            Sign In
-          </button>
-        </nav>
+          <div className="flex items-center gap-2 text-sm text-green-400">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            AI Powered
+          </div>
+        </div>
       </header>
 
       {/* Hero */}
-      <main id="home">
-        <section className="px-8 py-20">
-          <div className="max-w-3xl">
-            <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-red-500">
-              Welcome to MovieVault
-            </p>
-
-            <h2 className="text-6xl font-bold leading-tight">
-              Discover Your Next
-              <span className="block text-red-500">Favorite Movie</span>
-            </h2>
-
-            <p className="mt-6 max-w-2xl text-lg text-gray-400">
-              Explore thousands of movies, discover trending titles, and find
-              something amazing to watch tonight.
-            </p>
-
-            <div className="mt-8 flex gap-4">
-              <button
-                onClick={scrollToMovies}
-                className="rounded-lg bg-red-600 px-6 py-3 font-semibold transition hover:bg-red-700"
-              >
-                Explore Movies
-              </button>
-
-              <button
-                onClick={() => setShowLearnMore(true)}
-                className="rounded-lg border border-gray-600 px-6 py-3 font-semibold transition hover:bg-gray-800"
-              >
-                Learn More
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Trending Movies */}
-        <section id="movies" className="px-8 pb-16">
-          <div className="mb-8 flex items-end justify-between">
-            <div>
-              <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-red-500">
-                What's Popular
-              </p>
-
-              <h2 className="text-3xl font-bold">Trending Movies</h2>
-            </div>
-
-            <button
-              onClick={() => setShowAllMovies(!showAllMovies)}
-              className="text-sm font-semibold text-red-500 transition hover:text-red-400"
-            >
-              {showAllMovies ? "Show Less ↑" : "View All →"}
-            </button>
+      <section className="border-b border-zinc-900 bg-gradient-to-b from-green-950/30 to-zinc-950 px-4 py-16">
+        <div className="mx-auto max-w-4xl text-center">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-4 py-2 text-sm text-green-400">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            AI Enhanced Movie Discovery
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-            {(showAllMovies ? movies : movies.slice(0, 5)).map((movie) => (
-              <div
-                key={movie.title}
-                className="group overflow-hidden rounded-xl bg-slate-900 transition duration-300 hover:-translate-y-2 hover:shadow-2xl"
-              >
-                <div className="relative overflow-hidden">
-                  <img
-                    src={movie.image}
-                    alt={movie.title}
-                    className="h-80 w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
+          <h2 className="text-4xl font-bold tracking-tight sm:text-6xl">
+            Find the perfect movie
+            <span className="block text-green-400">
+              for your mood.
+            </span>
+          </h2>
 
-                  <div className="absolute right-3 top-3 rounded-md bg-black/80 px-2 py-1 text-sm font-bold">
-                    ⭐ {movie.rating}
-                  </div>
-                </div>
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-zinc-400">
+            Tell MovieVault what you feel like watching. Our AI-powered movie
+            matching experience helps you discover movies based on mood, genre,
+            themes, and your favourite films.
+          </p>
+        </div>
+      </section>
+
+      {/* AI Search */}
+      <div className="pt-10">
+        <AIMovieSearch onSearch={handleAISearch} />
+
+        <MovieMatchResults
+          movies={movieMatches}
+          query={searchQuery}
+          onMovieSelect={setSelectedMovie}
+          onBack={handleBackToPopularMovies}
+        />
+      </div>
+
+      {/* Popular Movies - Only visible when not searching */}
+      {!searchQuery && (
+        <section
+          aria-labelledby="popular-movies-heading"
+          className="mx-auto max-w-6xl px-4 pb-16"
+        >
+          <h2
+            id="popular-movies-heading"
+            className="mb-6 text-2xl font-bold"
+          >
+            Popular Movies
+          </h2>
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {movies.map((movie) => (
+              <button
+                key={movie.id}
+                type="button"
+                onClick={() => setSelectedMovie(movie)}
+                className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 text-left transition hover:-translate-y-1 hover:border-green-500/50 focus:outline-none focus:ring-2 focus:ring-green-400"
+              >
+                <img
+                  src={movie.image}
+                  alt={`${movie.title} poster`}
+                  className="h-64 w-full object-cover"
+                />
 
                 <div className="p-4">
-                  <h3 className="text-lg font-bold">{movie.title}</h3>
+                  <h3 className="font-bold text-white">
+                    {movie.title}
+                  </h3>
 
-                  <p className="mt-1 text-sm text-gray-400">
-                    {movie.genre}
+                  <p className="mt-1 text-sm text-zinc-400">
+                    {movie.year} · {movie.genre}
                   </p>
-
-                  <button
-                    onClick={() => setSelectedMovie(movie)}
-                    className="mt-4 w-full rounded-lg bg-slate-800 py-2 text-sm font-semibold transition hover:bg-red-600"
-                  >
-                    View Details
-                  </button>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </section>
-      </main>
+      )}
 
       {/* Movie Details Modal */}
       {selectedMovie && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-6">
-          <div className="relative w-full max-w-md rounded-2xl bg-slate-900 p-6 shadow-2xl">
-            <button
-              onClick={() => setSelectedMovie(null)}
-              className="absolute right-4 top-3 text-2xl text-gray-400 hover:text-white"
-            >
-              ×
-            </button>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          role="presentation"
+          onMouseDown={() => setSelectedMovie(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="movie-modal-title"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-700 bg-zinc-900 p-6 shadow-2xl"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2
+                  id="movie-modal-title"
+                  className="text-2xl font-bold text-white"
+                >
+                  {selectedMovie.title}
+                </h2>
+
+                <p className="mt-1 text-green-400">
+                  {selectedMovie.genre} · {selectedMovie.year}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedMovie(null)}
+                className="rounded-lg px-3 py-2 text-zinc-400 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-green-400"
+                aria-label="Close movie details"
+              >
+                ✕
+              </button>
+            </div>
 
             <img
               src={selectedMovie.image}
-              alt={selectedMovie.title}
-              className="mb-5 h-80 w-full rounded-xl object-cover"
+              alt={`${selectedMovie.title} poster`}
+              className="mt-6 h-72 w-full rounded-xl object-cover"
             />
 
-            <h2 className="text-3xl font-bold">{selectedMovie.title}</h2>
+            <div className="mt-6 flex flex-wrap gap-3 text-sm">
+              <span className="rounded-full bg-zinc-800 px-3 py-1">
+                ⭐ {selectedMovie.rating}/10
+              </span>
 
-            <p className="mt-2 text-gray-400">{selectedMovie.genre}</p>
-
-            <p className="mt-4 text-yellow-400">
-              ⭐ {selectedMovie.rating} / 10
-            </p>
-
-            <p className="mt-4 leading-relaxed text-gray-300">
-              Discover more about {selectedMovie.title}. This movie is one of
-              the featured titles in MovieVault.
-            </p>
-
-            <button
-              onClick={() => setSelectedMovie(null)}
-              className="mt-6 w-full rounded-lg bg-red-600 py-3 font-semibold hover:bg-red-700"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Sign In Modal */}
-      {showSignIn && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-6">
-          <div className="w-full max-w-md rounded-2xl bg-slate-900 p-8">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold">Sign In</h2>
-
-              <button
-                onClick={() => setShowSignIn(false)}
-                className="text-2xl text-gray-400 hover:text-white"
-              >
-                ×
-              </button>
+              <span className="rounded-full bg-zinc-800 px-3 py-1">
+                ⏱ {selectedMovie.runtime} minutes
+              </span>
             </div>
 
-            <input
-              type="email"
-              placeholder="Email address"
-              className="mt-6 w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-red-500"
-            />
+            <p className="mt-6 leading-7 text-zinc-300">
+              {selectedMovie.description}
+            </p>
 
-            <input
-              type="password"
-              placeholder="Password"
-              className="mt-4 w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-red-500"
-            />
+            <div className="mt-6">
+              <h3 className="font-semibold text-white">
+                Why it matches your interests
+              </h3>
 
-            <button
-              onClick={() => setShowSignIn(false)}
-              className="mt-6 w-full rounded-lg bg-red-600 py-3 font-semibold hover:bg-red-700"
-            >
-              Sign In
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Learn More Modal */}
-      {showLearnMore && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-6">
-          <div className="w-full max-w-lg rounded-2xl bg-slate-900 p-8">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold">About MovieVault</h2>
-
-              <button
-                onClick={() => setShowLearnMore(false)}
-                className="text-2xl text-gray-400 hover:text-white"
-              >
-                ×
-              </button>
+              <p className="mt-2 text-zinc-400">
+                This movie was selected because its genre, themes, and mood
+                match the preferences you described.
+              </p>
             </div>
 
-            <p className="mt-5 leading-relaxed text-gray-300">
-              MovieVault is a movie discovery application where you can explore
-              popular movies, check ratings, and view information about featured
-              titles.
-            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => setSelectedMovie(null)}
+                className="flex-1 rounded-xl border border-zinc-700 px-4 py-3 font-semibold text-white transition hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-green-400"
+              >
+                Close
+              </button>
 
-            <button
-              onClick={() => setShowLearnMore(false)}
-              className="mt-6 rounded-lg bg-red-600 px-6 py-3 font-semibold hover:bg-red-700"
-            >
-              Got It
-            </button>
+              <button
+                type="button"
+                onClick={handleBackToPopularMovies}
+                className="flex-1 rounded-xl bg-green-500 px-4 py-3 font-bold text-black transition hover:bg-green-400 focus:outline-none focus:ring-2 focus:ring-green-300"
+              >
+                Back to Popular Movies
+              </button>
+            </div>
           </div>
         </div>
       )}
-
-      {/* TV Shows Modal */}
-      {showTVShows && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-6">
-          <div className="w-full max-w-md rounded-2xl bg-slate-900 p-8 text-center">
-            <h2 className="text-2xl font-bold">TV Shows</h2>
-
-            <p className="mt-4 text-gray-400">
-              TV Shows section is coming soon to MovieVault.
-            </p>
-
-            <button
-              onClick={() => setShowTVShows(false)}
-              className="mt-6 rounded-lg bg-red-600 px-6 py-3 font-semibold hover:bg-red-700"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Accessibility Playground */}
-      <Playground />
-    </div>
+    </main>
   );
 }
 

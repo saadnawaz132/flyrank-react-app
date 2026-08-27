@@ -25,3 +25,4 @@ dist-ssr
 .env
 .env.*
 flyrank-react-app.zip
+.vercel
