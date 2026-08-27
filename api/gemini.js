@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { query } = req.body;
+    const { query } = req.body || {};
 
     if (!query || typeof query !== "string") {
       return res.status(400).json({
@@ -23,7 +23,7 @@ export default async function handler(req, res) {
     }
 
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent",
       {
         method: "POST",
         headers: {
@@ -37,13 +37,18 @@ export default async function handler(req, res) {
                 {
                   text: `You are a movie recommendation assistant.
 
-The user is looking for movies based on this description:
+The user wants movie recommendations based on:
 
 "${query}"
 
-Recommend movies that would match the user's request.
+Recommend several movies that match the request.
 
-Keep your response concise and useful. Explain briefly why the recommendations fit.`,
+For each recommendation, give:
+- Movie title
+- Release year
+- A short reason why it matches
+
+Keep the response concise and useful.`,
                 },
               ],
             },
@@ -57,13 +62,24 @@ Keep your response concise and useful. Explain briefly why the recommendations f
     if (!response.ok) {
       console.error("Gemini API error:", data);
 
+      const googleMessage =
+        data?.error?.message ||
+        data?.error?.status ||
+        "Unknown Gemini API error";
+
       return res.status(response.status).json({
-        error: "Gemini API request failed.",
+        error: `Gemini error: ${googleMessage}`,
       });
     }
 
     const text =
       data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+
+    if (!text) {
+      return res.status(500).json({
+        error: "Gemini returned an empty response.",
+      });
+    }
 
     return res.status(200).json({
       result: text,
@@ -72,7 +88,7 @@ Keep your response concise and useful. Explain briefly why the recommendations f
     console.error("Server error:", error);
 
     return res.status(500).json({
-      error: "Something went wrong while contacting Gemini.",
+      error: `Server error: ${error.message || "Unknown error"}`,
     });
   }
 }
