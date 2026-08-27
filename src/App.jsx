@@ -1,3 +1,4 @@
+import Playground from "./playground/Playground";
 import { useState } from "react";
 
 const movies = [
@@ -59,7 +60,6 @@ function App() {
 
   return (
     <div className="min-h-screen bg-[#020617] text-white">
-
       {/* Header */}
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-800 bg-[#020617]/95 px-8 py-5 backdrop-blur">
         <button
@@ -110,14 +110,12 @@ function App() {
 
             <h2 className="text-6xl font-bold leading-tight">
               Discover Your Next
-              <span className="block text-red-500">
-                Favorite Movie
-              </span>
+              <span className="block text-red-500">Favorite Movie</span>
             </h2>
 
             <p className="mt-6 max-w-2xl text-lg text-gray-400">
-              Explore thousands of movies, discover trending titles,
-              and find something amazing to watch tonight.
+              Explore thousands of movies, discover trending titles, and find
+              something amazing to watch tonight.
             </p>
 
             <div className="mt-8 flex gap-4">
@@ -139,19 +137,14 @@ function App() {
         </section>
 
         {/* Trending Movies */}
-        <section
-          id="movies"
-          className="px-8 pb-16"
-        >
+        <section id="movies" className="px-8 pb-16">
           <div className="mb-8 flex items-end justify-between">
             <div>
               <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-red-500">
                 What's Popular
               </p>
 
-              <h2 className="text-3xl font-bold">
-                Trending Movies
-              </h2>
+              <h2 className="text-3xl font-bold">Trending Movies</h2>
             </div>
 
             <button
@@ -181,9 +174,7 @@ function App() {
                 </div>
 
                 <div className="p-4">
-                  <h3 className="text-lg font-bold">
-                    {movie.title}
-                  </h3>
+                  <h3 className="text-lg font-bold">{movie.title}</h3>
 
                   <p className="mt-1 text-sm text-gray-400">
                     {movie.genre}
@@ -219,21 +210,17 @@ function App() {
               className="mb-5 h-80 w-full rounded-xl object-cover"
             />
 
-            <h2 className="text-3xl font-bold">
-              {selectedMovie.title}
-            </h2>
+            <h2 className="text-3xl font-bold">{selectedMovie.title}</h2>
 
-            <p className="mt-2 text-gray-400">
-              {selectedMovie.genre}
-            </p>
+            <p className="mt-2 text-gray-400">{selectedMovie.genre}</p>
 
             <p className="mt-4 text-yellow-400">
               ⭐ {selectedMovie.rating} / 10
             </p>
 
             <p className="mt-4 leading-relaxed text-gray-300">
-              Discover more about {selectedMovie.title}. This movie
-              is one of the featured titles in MovieVault.
+              Discover more about {selectedMovie.title}. This movie is one of
+              the featured titles in MovieVault.
             </p>
 
             <button
@@ -251,9 +238,7 @@ function App() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-6">
           <div className="w-full max-w-md rounded-2xl bg-slate-900 p-8">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold">
-                Sign In
-              </h2>
+              <h2 className="text-2xl font-bold">Sign In</h2>
 
               <button
                 onClick={() => setShowSignIn(false)}
@@ -290,9 +275,7 @@ function App() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-6">
           <div className="w-full max-w-lg rounded-2xl bg-slate-900 p-8">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold">
-                About MovieVault
-              </h2>
+              <h2 className="text-2xl font-bold">About MovieVault</h2>
 
               <button
                 onClick={() => setShowLearnMore(false)}
@@ -303,9 +286,9 @@ function App() {
             </div>
 
             <p className="mt-5 leading-relaxed text-gray-300">
-              MovieVault is a movie discovery application where you
-              can explore popular movies, check ratings, and view
-              information about featured titles.
+              MovieVault is a movie discovery application where you can explore
+              popular movies, check ratings, and view information about featured
+              titles.
             </p>
 
             <button
@@ -322,9 +305,7 @@ function App() {
       {showTVShows && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-6">
           <div className="w-full max-w-md rounded-2xl bg-slate-900 p-8 text-center">
-            <h2 className="text-2xl font-bold">
-              TV Shows
-            </h2>
+            <h2 className="text-2xl font-bold">TV Shows</h2>
 
             <p className="mt-4 text-gray-400">
               TV Shows section is coming soon to MovieVault.
@@ -339,6 +320,9 @@ function App() {
           </div>
         </div>
       )}
+
+      {/* Accessibility Playground */}
+      <Playground />
     </div>
   );
 }
